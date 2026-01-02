@@ -9,7 +9,7 @@ from langchain_community.tools.wikipedia.tool import WikipediaQueryRun
 from langchain_experimental.tools import PythonREPLTool
 from langchain_community.utilities import GoogleSerperAPIWrapper
 from langchain_community.utilities.wikipedia import WikipediaAPIWrapper
-from langchain_community.agent_toolkits import GmailToolkit
+from langchain_community.agent_toolkits import GmailToolkit #Still adding more tools to the sidekick not pushed them yet
 
 
 load_dotenv(override=True)
