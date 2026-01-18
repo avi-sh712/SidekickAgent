@@ -13,112 +13,86 @@ This Sidekick Agent is an **LLM-powered autonomous assistant** that can:
 - Execute Python code on its own
 - Manage files
 - Notify me proactively
+- **Verify its own work** via a dedicated Reviewer Agent
 - Interact via a simple frontend
 
 All of this is orchestrated using **LangGraph**, enabling structured, multi-step agent workflows rather than simple prompt chains.
 
 ---
 
-## 🚀 Current Features
-
-### 🤖 Agent Core
-- Built with **LangGraph**
-- Uses **LangChain Core & Community tools**
-- Currently powered by **`gpt-4o-mini`** (can be swapped with other models)
-- Model choice is intentionally flexible to allow **cost-efficient testing**
+## 🤖 Agent Core
+- **Framework:** Built with **LangGraph** for stateful orchestration.
+- **Multi-Agent Logic:** Features a **Primary Agent** for task execution and a **Reviewer Agent** for verification.
+- **Verification Layer:** The Reviewer Agent intercepts the final output, cross-references it with the initial query, and ensures the answer is accurate and complete before delivery.
+- **Model:** Currently powered by **`gpt-4o-mini`** (flexible and cost-efficient).
 
 ---
 
-### 🧰 Tools Available to the Agent
+## 📊 Output Gallery
+
+| Query | Agent Response | Reviewer Verdict | Evidence (Screenshot) |
+| :--- | :--- | :--- | :--- |
+| "Find the latest price of BTC and check wikipedia for it" | "BTC is currently at $X..." | ✅ Verified | <img width="1918" height="732" alt="image" src="https://github.com/user-attachments/assets/183c0703-d082-4a53-afe7-a758b6a5c397" />
+ |
+| "Find an interesting topic on wikipedia and gice me a brief intro about that topic" | "Brief Introduction to Artificial Intelligence..." | ✅ Verified | <img width="1907" height="710" alt="image" src="https://github.com/user-attachments/assets/56cfd2c8-5b9d-412e-86e1-101305548efb" />
+ |
+| "List me some good hotels in NYC and send me pushover notification on my phone regarding them" | "" | ✅ Verified |<img width="1884" height="784" alt="image" src="https://github.com/user-attachments/assets/e9c47521-0bb8-428d-b51b-64edc25b66a0" />
+ |Pushover notifications were sent by the sidekick to my phone| ![1000091248](https://github.com/user-attachments/assets/2f03d026-4e68-44fc-bd45-187deb2ca490)
+![1000091246](https://github.com/user-attachments/assets/f050b65e-6669-483a-bacc-ae1c429f12f0)
+
+
+---
+
+## 🧰 Tools Available to the Agent
 
 The agent currently has access to the following tools:
 
 - **🔔 Pushover Notification Tool**
   - Sends real-time personal notifications using a Pushover key
-
 - **🌐 Google Search (Serper API)**
   - Fast, structured Google search results via Serper
-
 - **🧭 Browser Automation**
-  - Uses **Microsoft Playwright**
-  - Chromium browser for realistic web browsing and scraping
-
+  - Uses **Microsoft Playwright** (Chromium) for realistic web browsing
 - **📚 Wikipedia Tool**
-  - From `langchain_community`
   - For factual lookups and background information
-
 - **🐍 Python REPL Tool**
   - Allows the agent to execute Python code autonomously
-  - Useful for calculations, data processing, and experimentation
-
 - **📁 File Management System**
   - Enables reading, writing, and managing files as part of workflows
 
 ---
 
-### 🖥️ Frontend
+## 🖥️ Frontend
 - Simple **Gradio UI**
 - Enables direct interaction with the agent during development and testing
 
 ---
 
 ## ⚙️ Model Strategy
-
-- Default model: **GPT-4o-mini**
-- Designed to easily switch between:
-  - Cheaper models for testing
-  - More powerful models for advanced reasoning
-- Keeps experimentation **cost-effective and flexible**
+- **Default model:** GPT-4o-mini
+- Designed to easily switch between cheaper models for testing and powerful models for advanced reasoning.
 
 ---
 
 ## 🧪 Under Active Development
-
-The following features are **planned and currently in progress**:
-
-- 📧 **Email Tool**
-  - Send and read emails via the agent
-
-- 📄 **PDF Reader Tool**
-  - Allow the agent to read, summarize, and reason over PDFs
-
-- 🧠 **Automatic RAG Pipeline**
-  - Automatically detect frequently discussed topics
-  - Build and update a retrieval knowledge base dynamically
-
-- 💾 **Long-Term Memory**
-  - Use `MemorySaver` / checkpoint-based memory
-  - Persist conversation and context across sessions
-
-- 🔄 **Improved Tool Selection & Routing**
-  - Smarter decision-making on when to browse, search, or reason internally
-
-- 🧩 **Additional Agent Improvements**
-  - Better state tracking
-  - Enhanced reasoning transparency
-  - More robust error handling
+- 📧 **Email Tool:** Send and read emails via the agent.
+- 📄 **PDF Reader Tool:** Allow the agent to summarize and reason over PDFs.
+- 🧠 **Automatic RAG Pipeline:** Build and update a retrieval knowledge base dynamically.
+- 💾 **Long-Term Memory:** Persist context using `MemorySaver` checkpoints.
+- 🔄 **Improved Routing:** Smarter decision-making between browsing, searching, or internal reasoning.
 
 ---
 
 ## 🛠️ Tech Stack
-
 - **Python**
-- **LangGraph**
-- **LangChain (Core & Community)**
+- **LangGraph** & **LangChain**
 - **OpenAI API**
 - **Gradio**
 - **Playwright (Chromium)**
-- **Serper API**
-- **Pushover**
-- **uv** (for dependency management)
+- **Serper API** & **Pushover**
+- **uv** (Dependency management)
 
 ---
 
 ## 🔐 Environment Variables
-
-This project relies on environment variables for secrets.
-
-A sample file is provided:
-
-```bash
-.env.example
+This project relies on environment variables for secrets. A sample file is provided in `.env.example`.
