@@ -36,7 +36,7 @@ class OfflineReviewer:
     async def ainvoke(self, messages):
         transcript = messages[-1].content
         self.reviews.append(transcript)
-        return EvaluatorOutput(feedback="reviewed", user_input_needed=False,
+        return EvaluatorOutput(feedback="reviewed", user_input_needed=False, claimed_files=[],
                                success_criteria_met="keep revising" not in transcript)
 
 
@@ -93,9 +93,11 @@ def test_request_validation_and_budgets(offline):
         assert not (directory / "workspace" / "never.txt").exists()
 
 
-def test_timeout_releases_execution_slot():
+def test_timeout_returns_durable_job(tmp_path, monkeypatch):
+    import time
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
     class SlowAgent:
-        async def run(self, message, conversation_id):
+        async def run(self, message, conversation_id, *, job_id):
             if message == "slow":
                 await asyncio.sleep(1)
             return {"response": "ok", "evaluation": "", "status": "completed"}
@@ -106,5 +108,12 @@ def test_timeout_releases_execution_slot():
 
     with TestClient(create_app(open_agent, timeout_seconds=0.05)) as client:
         response = client.post("/chat", json={"message": "slow", "conversation_id": "id"})
-        assert response.status_code == 504
+        assert response.status_code == 200
+        job = response.json()["response"].split()[1]
+        for _ in range(80):
+            row = client.get(f"/jobs/{job}", params={"conversation_id": "id"}).json()
+            if row["status"] == "completed":
+                break
+            time.sleep(0.025)
+        assert row["response"] == "ok"
         assert chat(client, "fast") == "ok"

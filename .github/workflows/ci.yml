@@ -11,6 +11,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked python -m pytest -q
       - run: docker build -t sidekick-maritime .
+      - name: Verify hosted Chromium recovery offline
+        run: docker run --rm --network none -e PYTHONPATH=/app -v "$PWD/tests/browser_container.py:/check.py:ro" sidekick-maritime python /check.py
       - name: Verify conversation and file persistence across container replacement
         env:
           SIDEKICK_TEST_IMAGE: sidekick-maritime

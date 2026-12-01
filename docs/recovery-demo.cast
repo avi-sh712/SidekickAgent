@@ -1,0 +1,7 @@
+{"version":2,"height":14,"title":"Sidekick recovers an interrupted append","width":100}
+[0.003,"o","Queued job 834269af-617b-43c9-a2bb-d32e6ff6a0e0\r\n"]
+[0.129,"o","The append finished. Killing the worker before its next model response.\r\n"]
+[6.803,"o","Replacement started. Repeated submission returned the original job ID.\r\n"]
+[6.822,"o","Job status: completed. Attempts: 2.\r\n"]
+[6.937,"o","Independent file read: 'Sidekick replacement test file' (one copy).\r\n"]
+[6.94,"o","Queue drained. Scheduled wake removed.\r\n"]

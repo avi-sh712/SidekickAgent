@@ -4,6 +4,8 @@ The Maritime integration branch adds a FastAPI service, SQLite conversation chec
 
 The [Maritime implementation plan](docs/maritime-plan.md) includes the repository assessment, PowerShell quickstart, container checks and deployment milestones.
 
+The [reliability guide](docs/reliability.md) covers durable jobs, verified file writes, owner-approved notifications, hosted browsing, and the opt-in Maritime lifecycle benchmark.
+
 A personal **agentic sidekick** built using **LangGraph** and **LangChain**, designed to assist with research, browsing, automation, and self-directed reasoning.  
 This project is **actively under development** and currently optimized for **cost-effective experimentation** using lightweight LLMs.
 

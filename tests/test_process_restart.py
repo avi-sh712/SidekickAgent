@@ -19,7 +19,7 @@ MARKER_TEXT = "Sidekick replacement test file"
 
 def model_reply(request):
     if "response_format" in request:
-        review = {"feedback": "checked", "success_criteria_met": True, "user_input_needed": False}
+        review = {"feedback": "checked", "success_criteria_met": True, "user_input_needed": False, "claimed_files":[]}
         return {"role": "assistant", "content": json.dumps(review)}
 
     messages = request["messages"]
@@ -29,6 +29,7 @@ def model_reply(request):
     tools = {
         "write marker": ("write_file", {"file_path": "marker.txt", "text": MARKER_TEXT}),
         "read marker": ("read_file", {"file_path": "marker.txt"}),
+        "append marker": ("write_file", {"file_path": "marker.txt", "text": MARKER_TEXT, "append": True}),
     }
     if latest["content"] in tools:
         name, arguments = tools[latest["content"]]
@@ -46,6 +47,9 @@ class ModelEndpoint(BaseHTTPRequestHandler):
 
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if (getattr(self.server, "pause", False) and request["messages"][-1]["role"] == "tool"):
+            self.server.written.set()
+            self.server.release.wait(25)
         reply = model_reply(request)
         payload = json.dumps({
             "id": "chatcmpl-local", "object": "chat.completion", "created": 1, "model": "offline",
@@ -56,7 +60,10 @@ class ModelEndpoint(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
-        self.wfile.write(payload)
+        try:
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass  # The crash test deliberately kills the client mid-request.
 
 
 @contextmanager
@@ -137,5 +144,47 @@ def test_chat_survives_process_replacement(tmp_path):
                     contents = (storage / "workspace" / "marker.txt").read_bytes()
                 assert contents == MARKER_TEXT.encode()
         finally:
+            provider.shutdown()
+            thread.join()
+
+
+def test_crash_after_write_resumes_same_job(tmp_path):
+    with shared_storage(tmp_path) as storage, ThreadingHTTPServer(("127.0.0.1", 0), ModelEndpoint) as provider:
+        provider.pause = True
+        provider.written = threading.Event()
+        provider.release = threading.Event()
+        thread = threading.Thread(target=provider.serve_forever, daemon=True)
+        thread.start()
+        base_url = f"http://127.0.0.1:{provider.server_port}/v1"
+        body = {"message": "append marker", "conversation_id": "crash-demo"}
+        headers = {"Idempotency-Key": "write-once"}
+        try:
+            with start_sidekick(storage, base_url) as (first, _):
+                result = first.post("/jobs", json=body, headers=headers)
+                assert result.status_code == 202
+                job = result.json()["id"]
+                print(f"DEMO  Queued job {job}", flush=True)
+                assert provider.written.wait(12), "worker never reached the post-write checkpoint"
+                assert first.get("/schedules").json()
+                print("DEMO  The append finished. Killing the worker before its next model response.", flush=True)
+            provider.pause = False
+            provider.release.set()
+            with start_sidekick(storage, base_url) as (second, _):
+                assert second.post("/jobs", json=body, headers=headers).json()["id"] == job
+                print("DEMO  Replacement started. Repeated submission returned the original job ID.", flush=True)
+                for _ in range(100):
+                    row = second.get(f"/jobs/{job}", params={"conversation_id": "crash-demo"}).json()
+                    if row["status"] == "completed":
+                        break
+                    time.sleep(.1)
+                assert row["status"] == "completed" and row["attempts"] == 2, row
+                print(f"DEMO  Job status: {row['status']}. Attempts: {row['attempts']}.", flush=True)
+                read = second.post("/chat", json={"message": "read marker", "conversation_id": "reader"})
+                assert read.json()["response"] == MARKER_TEXT
+                print(f"DEMO  Independent file read: {read.json()['response']!r} (one copy).", flush=True)
+                assert second.get("/schedules").json() == []
+                print("DEMO  Queue drained. Scheduled wake removed.", flush=True)
+        finally:
+            provider.release.set()
             provider.shutdown()
             thread.join()

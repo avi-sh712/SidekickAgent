@@ -21,7 +21,7 @@ Baseline inspected at `3ec7d3b` on `main`. The original worker, tool node and st
 
 Maritime chat → FastAPI → Sidekick.run → worker ↔ tools → evaluator → response. The evaluator can request a revision. Local Gradio calls the same run method. Each deployment serves one trusted owner with one active API turn and one Uvicorn worker. Conversation IDs select model history. Files belong to the owner and are shared across that owner's conversations.
 
-The agent owns checkpoints, artifacts, tool permissions, retry decisions and job records. The platform owns VM lifecycle, routing and persistent storage. In the container, `DATA_DIR=/data`. The SQLite file is `/data/checkpoints.sqlite` and files go in `/data/workspace`. The optional per-turn Maritime context is ignored. The HTTP budget is 25 seconds including queue time, leaving margin for the platform's 30-second deadline. A timeout currently returns HTTP 504. It may leave completed tool effects on disk.
+The agent owns checkpoints, artifacts, tool permissions, retry decisions and job records. The platform owns VM lifecycle, routing and persistent storage. In the container, `DATA_DIR=/data`. The SQLite file is `/data/checkpoints.sqlite` and files go in `/data/workspace`. The optional per-turn Maritime context is ignored. The HTTP budget is 25 seconds including queue time, leaving margin for the platform's 30-second deadline. Slow turns now return a durable job ID. The recovery worker resumes from synchronous checkpoints and verifies filesystem writes on disk.
 
 Maritime documents its port, chat payload, deadline and volume lifecycle in the [custom container guide](https://maritime.sh/docs/frameworks/custom).
 
@@ -100,4 +100,4 @@ Before more than one owner uses the service, bind identity to an authenticated w
 
 ## Evidence to date
 
-The four Windows tests passed, and the Docker replacement test passed separately in Ubuntu WSL2. A deterministic model drove the real LangGraph, FastAPI, OpenAI client, Uvicorn and SQLite. In-process tests also exercised evaluator and tool limits, validation and timeout release. The next milestone is a private Maritime pilot with a live model credential, followed by sleep/wake and redeployment checks. Optional browser integrations and durable jobs have separate acceptance milestones.
+The four Windows tests passed, and the Docker replacement test passed separately in Ubuntu WSL2. A deterministic model drove the real LangGraph, FastAPI, OpenAI client, Uvicorn and SQLite. In-process tests also exercised evaluator and tool limits, validation and timeout release. The original container results above describe the first milestone. The [reliability guide](reliability.md) covers the subsequent job worker, hosted browser, approval flow and live pilot harness.

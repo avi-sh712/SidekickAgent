@@ -1255,6 +1255,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "langchain-community" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
@@ -1278,7 +1279,6 @@ ui = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
 ]
 
@@ -1287,6 +1287,7 @@ requires-dist = [
     { name = "beautifulsoup4", marker = "extra == 'browser'", specifier = ">=4.14.3" },
     { name = "fastapi", specifier = ">=0.128.0" },
     { name = "gradio", marker = "extra == 'ui'", specifier = ">=6.2,<7" },
+    { name = "httpx", specifier = ">=0.28" },
     { name = "langchain-community", specifier = ">=0.4.1" },
     { name = "langchain-core", specifier = ">=1.0" },
     { name = "langchain-openai", specifier = ">=1.1" },
@@ -1302,10 +1303,7 @@ requires-dist = [
 provides-extras = ["ui", "browser"]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "httpx", specifier = ">=0.28" },
-    { name = "pytest", specifier = ">=8" },
-]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "six"
