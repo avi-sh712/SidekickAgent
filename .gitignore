@@ -19,3 +19,8 @@ venv/
 
 # Logs
 *.log
+
+# Local agent state and test output
+data/
+sandbox/
+.pytest_cache/

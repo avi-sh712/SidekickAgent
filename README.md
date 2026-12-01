@@ -1,5 +1,9 @@
 # 🧠 Sidekick Agent (LangGraph)
 
+The Maritime integration branch adds a FastAPI service, SQLite conversation checkpoints and a local Gradio frontend. Start with `uv sync --locked` and `uv run --locked python -m pytest -q`. For a model-backed session, configure `OPENAI_API_KEY` and run `uv run --locked python start.py`.
+
+The [Maritime implementation plan](docs/maritime-plan.md) includes the repository assessment, PowerShell quickstart, container checks and deployment milestones.
+
 A personal **agentic sidekick** built using **LangGraph** and **LangChain**, designed to assist with research, browsing, automation, and self-directed reasoning.  
 This project is **actively under development** and currently optimized for **cost-effective experimentation** using lightweight LLMs.
 
@@ -10,9 +14,7 @@ This project is **actively under development** and currently optimized for **cos
 This Sidekick Agent is an **LLM-powered autonomous assistant** that can:
 - Search the web
 - Browse pages like a real user
-- Execute Python code on its own
 - Manage files
-- Notify me proactively
 - **Verify its own work** via a dedicated Reviewer Agent
 - Interact via a simple frontend
 
@@ -22,7 +24,7 @@ All of this is orchestrated using **LangGraph**, enabling structured, multi-step
 
 ---
 
-## 📊 Output Gallery
+## 📊 Output Gallery from the original local agent
 
 | Query | Sidekick Response | Reviewer Verdict | Evidence (Screen & Pushover) |
 | :--- | :--- | :---: | :--- |
@@ -42,16 +44,12 @@ All of this is orchestrated using **LangGraph**, enabling structured, multi-step
 
 ## 🧰 Tools Available to the Agent
 
-- **🔔 Pushover Notification Tool**
-  - Sends real-time personal notifications using a Pushover key.
 - **🌐 Google Search (Serper API)**
   - Fast, structured Google search results via Serper.
 - **🧭 Browser Automation**
-  - Uses **Microsoft Playwright** (Chromium) for realistic web browsing and scraping.
+  - Local Gradio sessions can opt into headless Chromium with Playwright.
 - **📚 Wikipedia Tool**
   - For factual lookups and background information.
-- **🐍 Python REPL Tool**
-  - Allows the agent to execute Python code autonomously for calculations or data processing.
 - **📁 File Management System**
   - Enables reading, writing, and managing local files as part of workflows.
 
@@ -73,7 +71,7 @@ All of this is orchestrated using **LangGraph**, enabling structured, multi-step
 - 📧 **Email Tool:** Send and read emails via the agent.
 - 📄 **PDF Reader Tool:** Allow the agent to summarize and reason over PDFs.
 - 🧠 **Automatic RAG Pipeline:** Build and update a retrieval knowledge base dynamically.
-- 💾 **Long-Term Memory:** Persist context using `MemorySaver` checkpoints.
+- 💾 **Conversation memory:** SQLite checkpoints retain history across restarts.
 - 🔄 **Improved Routing:** Smarter decision-making between browsing, searching, or internal reasoning.
 
 ---
@@ -84,7 +82,7 @@ All of this is orchestrated using **LangGraph**, enabling structured, multi-step
 - **OpenAI API**
 - **Gradio**
 - **Playwright (Chromium)**
-- **Serper API** & **Pushover**
+- **Serper API** (optional)
 - **uv** (for dependency management)
 
 ---

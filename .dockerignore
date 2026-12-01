@@ -4,4 +4,10 @@ __pycache__/
 *.pyc
 .git/
 .env
+.env.*
+!.env.example
 *.log
+.pytest_cache/
+data/
+sandbox/
+*.sqlite*

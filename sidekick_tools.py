@@ -1,56 +1,35 @@
-from playwright.async_api import async_playwright
-from langchain_community.agent_toolkits import PlayWrightBrowserToolkit
-from dotenv import load_dotenv
 import os
-import requests
-from langchain_core.tools import Tool
+from contextlib import asynccontextmanager
+from pathlib import Path
+
 from langchain_community.agent_toolkits import FileManagementToolkit
 from langchain_community.tools.wikipedia.tool import WikipediaQueryRun
-from langchain_experimental.tools import PythonREPLTool
-from langchain_community.utilities import GoogleSerperAPIWrapper
-from langchain_community.utilities.wikipedia import WikipediaAPIWrapper
-from langchain_community.agent_toolkits import GmailToolkit #Still adding more tools to the sidekick not pushed them yet
+from langchain_community.utilities import GoogleSerperAPIWrapper, WikipediaAPIWrapper
+from langchain_core.tools import Tool
 
 
-load_dotenv(override=True)
-pushover_token = os.getenv("PUSHOVER_TOKEN")
-pushover_user = os.getenv("PUSHOVER_USER")
-pushover_url = "https://api.pushover.net/1/messages.json"
-serper = GoogleSerperAPIWrapper()
-
-async def playwright_tools():
-    playwright = await async_playwright().start()
-    browser = await playwright.chromium.launch(headless=False)
-    toolkit = PlayWrightBrowserToolkit.from_browser(async_browser=browser)
-    return toolkit.get_tools(), browser, playwright
-
-
-def push(text: str):
-    """Send a push notification to the user"""
-    requests.post(pushover_url, data = {"token": pushover_token, "user": pushover_user, "message": text})
-    return "success"
-
-
-def get_file_tools():
-    toolkit = FileManagementToolkit(root_dir="sandbox")
-    return toolkit.get_tools()
-
-
-
-async def other_tools():
-    push_tool = Tool(name="send_push_notification", func=push, description="Use this tool when you want to send a push notification")
-    file_tools = get_file_tools()
-
-    tool_search =Tool(
-        name="search",
-        func=serper.run,
-        description="Use this tool when you want to get the results of an online web search"
+def workspace_tools(workspace: Path):
+    workspace.mkdir(parents=True, exist_ok=True)
+    files = FileManagementToolkit(
+        root_dir=str(workspace.resolve()),
+        selected_tools=["read_file", "write_file", "list_directory"],
     )
+    tools = files.get_tools() + [WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())]
+    if os.getenv("SERPER_API_KEY"):
+        search = GoogleSerperAPIWrapper()
+        tools.append(Tool(name="search", func=search.run, coroutine=search.arun,
+                          description="Search the web for publicly available information."))
+    return tools
 
-    wikipedia = WikipediaAPIWrapper()
-    wiki_tool = WikipediaQueryRun(api_wrapper=wikipedia)
 
-    python_repl = PythonREPLTool()
-    
-    return file_tools + [push_tool, tool_search, python_repl,  wiki_tool]
+@asynccontextmanager
+async def local_browser_tools():
+    from playwright.async_api import async_playwright
+    from langchain_community.agent_toolkits import PlayWrightBrowserToolkit
 
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True)
+        try:
+            yield PlayWrightBrowserToolkit.from_browser(async_browser=browser).get_tools()
+        finally:
+            await browser.close()
